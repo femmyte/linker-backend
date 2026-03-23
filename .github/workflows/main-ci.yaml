@@ -1,0 +1,29 @@
+on:
+    push:
+        branches:
+            - main
+jobs:
+    checkout-and-prep:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v5
+
+    run-devsecops:
+        needs: checkout-and-prep
+        secrets: inherit
+        uses: ./.github/workflows/devsecops.yml
+        permissions:
+            contents: read
+            packages: write
+
+    build-and-deploy:
+        needs: run-devsecops
+        secrets: inherit
+        uses: ./.github/workflows/backend-ci.yml
+        permissions:
+            contents: read
+            packages: write
